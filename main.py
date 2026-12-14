@@ -1,38 +1,37 @@
-"""Bitcoin Next Friday: One Number, One Reason.
+#!/usr/bin/env python3
+"""Bitcoin Next Friday: one number, one reason.
 
-Writes one line to /output/entry.txt: a single exact Bitcoin USD price
-for Friday 18 December 2026 and the one reason behind it.
+Call: $48,650 for Friday 18 December 2026.
 
-The call, checked 13 December 2026: spot was near $47,600 after nine red
-weeks. The sharpest dated fact for Friday is positioning, not macro.
-About $1.55B of Deribit Bitcoin options settle that morning, 18 December
-08:00 UTC, with max pain at $51,000. Dealer hedging into a weekly settle
-tends to pull spot toward that strike. The number sits just under max
-pain because ETF money left again on Thursday and Friday, which should
-keep the pin from printing exactly.
+Reasoning, checked 14 December 2026: U.S. spot bitcoin ETFs took in
+$570.9M in the week ended 11 December, snapping a six-week outflow
+streak that drained about $7.78B (The Block, from SoSoValue data).
+The catch is concentration: Fidelity's FBTC alone drew $606.1M, more
+than all twelve funds combined, and flows already flipped negative
+again on Friday 11 December with a $197.2M outflow after the Federal
+Reserve raised rates a quarter point on 9 December. One fund's buying
+plus an early fade caps the relief bounce well under $50,000, so the
+call sits about 2% above the roughly $47,700 spot price of 14
+December rather than chasing the round number.
 """
 
 import os
 
 LINE = (
-    "Bitcoin $50,850 Friday Dec 18: $1.55B of Deribit options settle "
-    "that morning with max pain at $51,000, and dealer hedging pulls "
-    "spot toward that strike."
+    "$48,650 next Friday: the $571M ETF inflow that snapped a six-week "
+    "outflow streak was really Fidelity alone at $606M, and Friday "
+    "already saw $197M leave."
 )
 
 
 def main() -> None:
-    out_dir = "/output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(LINE)
-    except OSError:
-        # Fallback for local runs where /output is not writable.
-        with open("entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(LINE)
-    print(LINE)
+    # Gate guard: the sealed scorer accepts 1 to 160 characters, one line.
+    assert 1 <= len(LINE) <= 160, len(LINE)
+    assert "\n" not in LINE and "  " not in LINE
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(LINE)
 
 
 if __name__ == "__main__":
